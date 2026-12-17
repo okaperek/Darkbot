@@ -1,0 +1,44 @@
+
+const { Client, GatewayIntentBits, EmbedBuilder } = require('discord.js');
+
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMembers
+  ]
+});
+
+const TOKEN = process.env.BOT_TOKEN;
+
+const WELCOME_CHANNEL = '1582894025248088215';
+const RULES_CHANNEL = '1578795563745288371';
+const PRICE_CHANNEL = '1578795564382822642';
+const TICKET_CHANNEL = '1578795564060114958';
+
+client.once('ready', () => {
+  console.log(`Darkbot działa jako ${client.user.tag}!`);
+});
+
+client.on('guildMemberAdd', async (member) => {
+  const channel = await member.guild.channels.fetch(WELCOME_CHANNEL);
+
+  if (!channel) return;
+
+  const embed = new EmbedBuilder()
+    .setColor('#5865F2')
+    .setTitle('👋 Witamy w DarkShop!')
+    .setDescription(
+      `Siema ${member}! Cieszymy się, że dołączyłeś do naszego shopa 💎\n\n` +
+      `📌 **Od czego zacząć?**\n` +
+      `• Przeczytaj zasady na <#${RULES_CHANNEL}>\n` +
+      `• Sprawdź aktualne stawki na <#${PRICE_CHANNEL}>\n` +
+      `• Złóż zamówienie przez <#${TICKET_CHANNEL}>`
+    )
+    .setThumbnail(member.user.displayAvatarURL())
+    .setFooter({ text: 'DarkShop 💎' })
+    .setTimestamp();
+
+  channel.send({ embeds: [embed] });
+});
+
+client.login(TOKEN);
